@@ -1,0 +1,262 @@
+import { useEffect, useState } from "react";
+
+// ================= BRAND =================
+const BRAND = {
+  name: "Imperial Car Wash",
+  tagline: "Luxury Car Care Experience",
+  phone: "91XXXXXXXXXX",
+  upi: "imperialcarwash@upi",
+  adminPassword: "1234",
+  colors: {
+    primary: "#d4af37",
+    bg: "#0b0b0b",
+    card: "#1a1a1a",
+  },
+};
+
+// ================= LOGO =================
+function Logo() {
+  return (
+    <div style={{ display: "flex", flexDirection: "column", alignItems: "center" }}>
+      <h2 style={{ margin: 0, color: BRAND.colors.primary }}>
+        {BRAND.name}
+      </h2>
+      <p style={{ margin: 0, fontSize: 12, color: "#aaa" }}>
+        {BRAND.tagline}
+      </p>
+    </div>
+  );
+}
+
+export default function Home() {
+  const [form, setForm] = useState({
+    name: "",
+    phone: "",
+    service: "Basic Wash",
+  });
+
+  const [bookings, setBookings] = useState([]);
+  const [admin, setAdmin] = useState(false);
+  const [pass, setPass] = useState("");
+  const [imgIndex, setImgIndex] = useState(0);
+
+  const gallery = [
+    "https://via.placeholder.com/800x400",
+    "https://via.placeholder.com/801x400",
+    "https://via.placeholder.com/802x400",
+  ];
+
+  useEffect(() => {
+    const saved = JSON.parse(localStorage.getItem("bookings") || "[]");
+    setBookings(saved);
+
+    document.title = `${BRAND.name} - ${BRAND.tagline}`;
+
+    const interval = setInterval(() => {
+      setImgIndex((p) => (p + 1) % gallery.length);
+    }, 3000);
+
+    return () => clearInterval(interval);
+  }, []);
+
+  const handleChange = (e) => {
+    setForm({ ...form, [e.target.name]: e.target.value });
+  };
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+
+    const newBooking = { ...form, date: new Date().toLocaleString() };
+    const updated = [...bookings, newBooking];
+
+    setBookings(updated);
+    localStorage.setItem("bookings", JSON.stringify(updated));
+
+    const msg = `Hello, I want to book:%0AName: ${form.name}%0APhone: ${form.phone}%0AService: ${form.service}`;
+
+    window.open(
+      `https://wa.me/${BRAND.phone}?text=${msg}`,
+      "_blank"
+    );
+  };
+
+  const loginAdmin = () => {
+    if (pass === BRAND.adminPassword) setAdmin(true);
+    else alert("Wrong Password");
+  };
+
+  const styles = {
+    body: {
+      fontFamily: "Arial",
+      background: BRAND.colors.bg,
+      color: "white",
+      margin: 0,
+    },
+    section: {
+      padding: 20,
+      maxWidth: 900,
+      margin: "auto",
+    },
+    header: {
+      display: "flex",
+      justifyContent: "center",
+      padding: 20,
+      borderBottom: `2px solid ${BRAND.colors.primary}`,
+    },
+    img: {
+      width: "100%",
+      borderRadius: 10,
+    },
+    input: {
+      padding: 10,
+      borderRadius: 6,
+      marginBottom: 10,
+    },
+    btn: {
+      padding: 12,
+      background: BRAND.colors.primary,
+      border: "none",
+      fontWeight: "bold",
+      cursor: "pointer",
+    },
+    card: {
+      background: BRAND.colors.card,
+      padding: 10,
+      marginTop: 10,
+      borderRadius: 8,
+    },
+    float: {
+      position: "fixed",
+      bottom: 20,
+      right: 20,
+      background: "green",
+      padding: 12,
+      borderRadius: 50,
+      color: "white",
+      textDecoration: "none",
+    },
+    footer: {
+      textAlign: "center",
+      padding: 20,
+      borderTop: "1px solid #333",
+    },
+    form: {
+      display: "flex",
+      flexDirection: "column",
+    },
+  };
+
+  return (
+    <div style={styles.body}>
+      {/* HEADER */}
+      <header style={styles.header}>
+        <Logo />
+      </header>
+
+      {/* HERO */}
+      <section style={styles.section}>
+        <h1 style={{ textAlign: "center", color: BRAND.colors.primary }}>
+          Shine That Speaks Luxury
+        </h1>
+        <p style={{ textAlign: "center", color: "#aaa" }}>
+          Premium Detailing • Ceramic Coating • Interior Deep Clean
+        </p>
+      </section>
+
+      {/* GALLERY */}
+      <section style={styles.section}>
+        <h2>Signature Shine</h2>
+        <img src={gallery[imgIndex]} style={styles.img} />
+      </section>
+
+      {/* SERVICES */}
+      <section style={styles.section}>
+        <h2>Services</h2>
+        <ul>
+          <li>Basic Wash</li>
+          <li>Premium Wash</li>
+          <li>Full Detailing</li>
+          <li>Interior Deep Cleaning</li>
+          <li>Ceramic Coating</li>
+        </ul>
+      </section>
+
+      {/* BOOKING */}
+      <section style={styles.section}>
+        <h2>Book Your Luxury Experience</h2>
+
+        <form onSubmit={handleSubmit} style={styles.form}>
+          <input
+            name="name"
+            placeholder="Your Name"
+            onChange={handleChange}
+            style={styles.input}
+          />
+
+          <input
+            name="phone"
+            placeholder="Phone Number"
+            onChange={handleChange}
+            style={styles.input}
+          />
+
+          <select
+            name="service"
+            onChange={handleChange}
+            style={styles.input}
+          >
+            <option>Basic Wash</option>
+            <option>Premium Wash</option>
+            <option>Full Detailing</option>
+          </select>
+
+          <button style={styles.btn}>Book via WhatsApp</button>
+        </form>
+      </section>
+
+      {/* ADMIN */}
+      <section style={styles.section}>
+        <h2>Admin Panel</h2>
+
+        {!admin ? (
+          <div>
+            <input
+              type="password"
+              placeholder="Admin Password"
+              onChange={(e) => setPass(e.target.value)}
+              style={styles.input}
+            />
+            <button onClick={loginAdmin} style={styles.btn}>
+              Login
+            </button>
+          </div>
+        ) : (
+          bookings.map((b, i) => (
+            <div key={i} style={styles.card}>
+              <p>{b.name}</p>
+              <p>{b.phone}</p>
+              <p>{b.service}</p>
+              <p>{b.date}</p>
+            </div>
+          ))
+        )}
+      </section>
+
+      {/* FLOAT BUTTON */}
+      <a
+        href={`https://wa.me/${BRAND.phone}`}
+        style={styles.float}
+        target="_blank"
+      >
+        WhatsApp
+      </a>
+
+      {/* FOOTER */}
+      <footer style={styles.footer}>
+        <p>📍 Mathura, Uttar Pradesh</p>
+        <p>📞 {BRAND.phone}</p>
+        <p>© 2026 {BRAND.name}</p>
+      </footer>
+    </div>
+  );
+}
